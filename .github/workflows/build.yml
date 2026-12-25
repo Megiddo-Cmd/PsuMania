@@ -20,11 +20,26 @@ jobs:
       - name: Fetch optional audio decoders (minimp3 / stb_vorbis)
         run: |
           mkdir -p third_party
+          if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
+            if command -v apk >/dev/null 2>&1; then
+              apk add --no-cache curl ca-certificates
+            elif command -v apt-get >/dev/null 2>&1; then
+              apt-get update && apt-get install -y --no-install-recommends curl ca-certificates
+            fi
+          fi
+          fetch() {
+            url="$1"; out="$2"
+            if command -v curl >/dev/null 2>&1; then
+              curl -fsSL "$url" -o "$out"
+            else
+              wget -qO "$out" "$url"
+            fi
+          }
           if [ ! -f third_party/minimp3.h ]; then
-            curl -fsSL "https://raw.githubusercontent.com/lieff/minimp3/master/minimp3.h" -o third_party/minimp3.h
+            fetch "https://raw.githubusercontent.com/lieff/minimp3/master/minimp3.h" third_party/minimp3.h
           fi
           if [ ! -f third_party/stb_vorbis.c ]; then
-            curl -fsSL "https://raw.githubusercontent.com/nothings/stb/master/stb_vorbis.c" -o third_party/stb_vorbis.c
+            fetch "https://raw.githubusercontent.com/nothings/stb/master/stb_vorbis.c" third_party/stb_vorbis.c
           fi
 
       - name: Build EBOOT.PBP
