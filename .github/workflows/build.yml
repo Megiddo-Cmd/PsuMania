@@ -1,0 +1,44 @@
+name: Build Psu!Mania (PSP)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/pspdev/pspdev:develop
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch optional audio decoders (minimp3 / stb_vorbis)
+        run: |
+          mkdir -p third_party
+          if [ ! -f third_party/minimp3.h ]; then
+            curl -fsSL "https://raw.githubusercontent.com/lieff/minimp3/master/minimp3.h" -o third_party/minimp3.h
+          fi
+          if [ ! -f third_party/stb_vorbis.c ]; then
+            curl -fsSL "https://raw.githubusercontent.com/nothings/stb/master/stb_vorbis.c" -o third_party/stb_vorbis.c
+          fi
+
+      - name: Build EBOOT.PBP
+        run: |
+          export PSPDEV="${PSPDEV:-/usr/local/pspdev}"
+          export PATH="$PSPDEV/bin:$PATH"
+          make clean
+          make
+
+      - name: Upload PSP artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PsuMania-PSP
+          path: |
+            EBOOT.PBP
+            PsuMania.elf
+            PARAM.SFO
