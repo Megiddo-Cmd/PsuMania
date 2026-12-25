@@ -6,6 +6,8 @@ OBJS = \
 	src/cache.o \
 	src/audio.o \
 	src/audio_decode.o \
+	src/audio_decode_mp3.o \
+	src/audio_decode_ogg.o \
 	src/input.o \
 	src/judge.o \
 	src/render.o

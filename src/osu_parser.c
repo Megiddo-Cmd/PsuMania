@@ -161,13 +161,17 @@ int osu_parse_buffer(const char *buf, size_t len, ChartData *chart,
             /* Format: x,y,time,type,hitSound,endTime:hitSample */
             char *p = line;
             int x = (int)strtol(p, &p, 10);
-            if (*p != ',') continue; p++;
+            if (*p != ',') continue;
+            p++;
             (void)strtol(p, &p, 10); /* y */
-            if (*p != ',') continue; p++;
+            if (*p != ',') continue;
+            p++;
             uint32_t t_ms = (uint32_t)strtoul(p, &p, 10);
-            if (*p != ',') continue; p++;
+            if (*p != ',') continue;
+            p++;
             uint32_t htype = (uint32_t)strtoul(p, &p, 10);
-            if (*p != ',') continue; p++;
+            if (*p != ',') continue;
+            p++;
             (void)strtoul(p, &p, 10); /* hitSound */
 
             uint32_t duration_ms = 0u;
